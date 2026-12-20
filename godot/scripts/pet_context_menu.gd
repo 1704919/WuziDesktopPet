@@ -1,23 +1,16 @@
 extends RefCounted
 
-const MENU_TOGGLE_RANDOM := 1
-const MENU_RESET_POSITION := 2
+
 const MENU_EXIT := 3
-const MENU_TALK := 4
-const MENU_TOGGLE_REMINDERS := 5
 const MENU_PLAY_ACTION := 6
 const MENU_ACTION_BACK := 7
-const MENU_FILE_WORKBENCH := 8
-const MENU_CLEAR_FILES := 9
-const MENU_WEATHER_SETTINGS := 10
+const MENU_STREAM_NOW := 20
 const MENU_WEATHER_NOW := 11
 const MENU_SETTINGS := 12
-const MENU_NICKNAME := 13
 const MENU_ACTION_CATEGORY_BACK := 14
 const MENU_TOGGLE_ROAMING := 15
 const MENU_ACTION_PAGE_UP := 16
 const MENU_ACTION_PAGE_DOWN := 17
-const MENU_STREAM_SETTINGS := 18
 const ACTION_PAGE_SIZE := 6
 const ACTION_CATEGORY_MENU_BASE := 100
 const ACTION_MENU_BASE := 1000
@@ -28,68 +21,24 @@ static func open_root(
 	context_menu: Control,
 	config: Dictionary,
 	local_position: Vector2,
-	reminders_enabled: bool,
-	random_actions_paused: bool,
 	roaming_enabled: bool,
 	manual_action_map: Dictionary,
-	manual_category_map: Dictionary
+	manual_category_map: Dictionary,
+	switching: bool = false,
+	can_roam: bool = true
 ) -> void:
 	manual_action_map.clear()
 	manual_category_map.clear()
 
 	var items: Array = [
-		{"id": MENU_TALK, "label": "对她说…"},
-		{"id": MENU_PLAY_ACTION, "label": "点播动作…"},
-		{
-			"id": MENU_TOGGLE_REMINDERS,
-			"label": "日常提醒",
-			"checked": reminders_enabled
-		},
-		{"id": MENU_WEATHER_NOW, "label": "查看天气"},
-		{"id": MENU_SETTINGS, "label": "设置…"},
-		{
-			"id": MENU_TOGGLE_RANDOM,
-			"label": "暂停自主行为",
-			"checked": random_actions_paused
-		},
-		{
-			"id": MENU_TOGGLE_ROAMING,
-			"label": "桌面漫游",
-			"checked": roaming_enabled
-		},
-		{"separator": true},
-		{
-			"id": MENU_FILE_WORKBENCH,
-			"label": "文件处理…"
-		},
-		{"separator": true},
-		{"id": MENU_RESET_POSITION, "label": "重置位置"},
+		{"id": MENU_PLAY_ACTION, "label": "点播动作", "navigate": true, "disabled": switching},
+		{"id": MENU_WEATHER_NOW, "label": "立即查看天气"},
+		{"id": MENU_STREAM_NOW, "label": "查看直播间状态"},
+		{"id": MENU_TOGGLE_ROAMING, "label": "桌面漫游" if can_roam else "桌面漫游（此角色不支持）", "checked": roaming_enabled and can_roam, "disabled": switching or not can_roam},
+		{"id": MENU_SETTINGS, "label": "设置"},
 		{"id": MENU_EXIT, "label": "退出"}
 	]
-
-	var window_cfg := config.get("window", {}) as Dictionary
-	var window_size := Vector2(
-		float(window_cfg.get("width", 760)),
-		float(window_cfg.get("height", 420))
-	)
-	context_menu.call("open_menu", items, local_position, window_size)
-
-
-static func open_settings(
-	context_menu: Control,
-	context_menu_anchor: Vector2,
-	manual_action_map: Dictionary,
-	manual_category_map: Dictionary
-) -> void:
-	manual_action_map.clear()
-	manual_category_map.clear()
-	context_menu.call("open_menu", [
-		{"id": MENU_NICKNAME, "label": "用户昵称…"},
-		{"id": MENU_WEATHER_SETTINGS, "label": "天气设置…"},
-		{"id": MENU_STREAM_SETTINGS, "label": "开播提醒…"},
-		{"separator": true},
-		{"id": MENU_ACTION_BACK, "label": "← 返回"}
-	], context_menu_anchor, Vector2(760, 420))
+	context_menu.call("open_menu", items, local_position, context_menu.get_viewport_rect().size, true, not switching)
 
 
 static func open_action_picker(
@@ -106,6 +55,7 @@ static func open_action_picker(
 	manual_action_map.clear()
 	manual_category_map.clear()
 
+	var next_action_id := ACTION_MENU_BASE
 	for index in range(category_specs.size()):
 		var category_spec := category_specs[index] as Dictionary
 		var category_id := str(category_spec.get("id", "")).strip_edges()
@@ -116,9 +66,16 @@ static func open_action_picker(
 			continue
 		var menu_id := ACTION_CATEGORY_MENU_BASE + index
 		manual_category_map[menu_id] = category_id
+		var submenu: Array = []
+		for spec: Dictionary in category_actions:
+			manual_action_map[next_action_id] = spec
+			submenu.append({"id": next_action_id, "label": str(spec.get("label", spec.get("id", "动作")))})
+			next_action_id += 1
 		items.append({
 			"id": menu_id,
-			"label": "%s  ›" % str(category_spec.get("label", category_id))
+			"label": "%s  ›" % str(category_spec.get("label", category_id)),
+			"navigate": true,
+			"submenu": submenu
 		})
 
 	if items.is_empty():
@@ -133,14 +90,9 @@ static func open_action_picker(
 		return
 
 	items.append({"separator": true})
-	items.append({"id": MENU_ACTION_BACK, "label": "← 返回"})
+	items.append({"id": MENU_ACTION_BACK, "label": "← 返回", "navigate": true})
 
-	var window_cfg := config.get("window", {}) as Dictionary
-	var window_size := Vector2(
-		float(window_cfg.get("width", 760)),
-		float(window_cfg.get("height", 420))
-	)
-	context_menu.call("open_menu", items, context_menu_anchor, window_size)
+	context_menu.call("open_menu", items, context_menu_anchor, context_menu.get_viewport_rect().size)
 
 
 static func open_action_category(
@@ -196,24 +148,19 @@ static func open_action_category(
 			}
 		items.append({
 			"id": MENU_ACTION_PAGE_UP,
-			"label": "▲ 上一页",
+			"label": "▲ 上一页", "navigate": true,
 			"disabled": not has_previous
 		})
 		items.append({
 			"id": MENU_ACTION_PAGE_DOWN,
-			"label": "▼ 下一页",
+			"label": "▼ 下一页", "navigate": true,
 			"disabled": not has_next
 		})
 
 	items.append({"separator": true})
-	items.append({"id": MENU_ACTION_CATEGORY_BACK, "label": "← 动作分类"})
+	items.append({"id": MENU_ACTION_CATEGORY_BACK, "label": "← 动作分类", "navigate": true})
 
-	var window_cfg := config.get("window", {}) as Dictionary
-	var window_size := Vector2(
-		float(window_cfg.get("width", 760)),
-		float(window_cfg.get("height", 420))
-	)
-	context_menu.call("open_menu", items, context_menu_anchor, window_size)
+	context_menu.call("open_menu", items, context_menu_anchor, context_menu.get_viewport_rect().size)
 	return page
 
 

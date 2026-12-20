@@ -1,51 +1,78 @@
-# Godot generated cache
-godot/.godot/
-godot/test_output/
-
-# Generated runtime animation frames and compiled native helper
-godot/assets_display/
-godot/native/*.exe
-
-# Local work / build outputs
-work/
-tools/__pycache__/
-**/__pycache__/
-*.pyc
-*.pyo
-*.log
-*.tmp
-
-# Test baseline runs (generated and high-volume)
-docs/baselines/
-
-# Manual rollback snapshots retained outside Git history
-backups/
-
-# Volatile AI handoff/runtime state
-.ai-bridge/
-
-# Large source/reference media kept on disk, not in code-refactor Git history
-分享区/
-assets/
-
-# Retired historical implementation is preserved on disk separately
-archive/
-
-# Local secrets, signing credentials and export packages
-.env
-.env.*
-!.env.example
-*.pfx
-*.p12
-*.key
-dist/
-release/
-releases/
-*.pck
-
-# Common editor / OS noise
-.vscode/
+# Local media, work products and private material
+/.ai-bridge/
+/assets/
+/archive/
+/backups/
+/dist/
+/release/
+/releases/
+/work/
+/分享区/
+/测试/
+/桌宠宣传视频/
+/godot/assets_display/
+/godot/examples/
+/godot/tests/
+/godot/test_output/
+/docs/baselines/
+.godot/
+*.import
+*_video_manifest.json
+video_visual_baseline.json
+__pycache__/
+*.py[cod]
 .idea/
+.vscode/
 .DS_Store
 Thumbs.db
 desktop.ini
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+*.crt
+*.mobileprovision
+*.keystore
+*.jks
+*.token
+*.secret
+*.credentials
+export_credentials.cfg
+wuzi_pet_settings*.json
+*cookie*.txt
+*.bak
+*.tmp
+*.log
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.mp4
+*.mov
+*.webm
+*.ogv
+*.gif
+*.png
+*.jpg
+*.jpeg
+*.psd
+*.webp
+*.wav
+*.mp3
+*.exe
+*.dll
+*.obj
+*.lib
+*.pdb
+*.exp
+*.pck
+*.app/
+*.dmg
+*.docx
+
+*.idb
+*.ilk
+*.uid

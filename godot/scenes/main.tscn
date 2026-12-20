@@ -1,17 +1,14 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/settings_store.gd" id="3_settings"]
 [ext_resource type="Script" path="res://scripts/bubble_controller.gd" id="4_bubble"]
 [ext_resource type="Script" path="res://scripts/reminder_manager.gd" id="5_reminders"]
-[ext_resource type="Script" path="res://scripts/file_drop_manager.gd" id="6_files"]
 [ext_resource type="Script" path="res://scripts/action_registry.gd" id="7_actions"]
 [ext_resource type="Script" path="res://scripts/weather_manager.gd" id="8_weather"]
-[ext_resource type="Script" path="res://scripts/popup_card_controller.gd" id="9_popup"]
 [ext_resource type="Script" path="res://scripts/context_bubble_menu.gd" id="10_context"]
 [ext_resource type="Script" path="res://scripts/mood_manager.gd" id="11_mood"]
 [ext_resource type="Script" path="res://scripts/action_coordinator.gd" id="12_coordinator"]
-[ext_resource type="Script" path="res://scripts/mood_indicator.gd" id="13_mood_indicator"]
 [ext_resource type="Shader" path="res://shaders/packed_alpha_video.gdshader" id="14_video_shader"]
 [ext_resource type="Script" path="res://scripts/stream_reminder_manager.gd" id="15_stream"]
 
@@ -48,82 +45,6 @@ shadow_color = Color(0.08, 0.06, 0.14, 0.26)
 shadow_size = 12
 shadow_offset = Vector2(0, 6)
 
-[sub_resource type="StyleBoxFlat" id="InputBubbleCard"]
-bg_color = Color(0.945, 0.965, 0.995, 0.99)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.67, 0.62, 0.84, 0.88)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
-shadow_color = Color(0.08, 0.06, 0.14, 0.20)
-shadow_size = 8
-shadow_offset = Vector2(0, 4)
-
-[sub_resource type="StyleBoxFlat" id="InputNormal"]
-bg_color = Color(0.93, 0.91, 0.96, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.76, 0.72, 0.84, 0.9)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-content_margin_left = 16.0
-content_margin_right = 16.0
-content_margin_top = 12.0
-content_margin_bottom = 12.0
-
-[sub_resource type="StyleBoxFlat" id="InputFocus"]
-bg_color = Color(0.97, 0.96, 0.995, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.40, 0.31, 0.68, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-content_margin_left = 15.0
-content_margin_right = 15.0
-content_margin_top = 11.0
-content_margin_bottom = 11.0
-
-[sub_resource type="StyleBoxFlat" id="PrimaryButton"]
-bg_color = Color(0.40, 0.31, 0.68, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-content_margin_left = 20.0
-content_margin_right = 20.0
-content_margin_top = 10.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="SecondaryButton"]
-bg_color = Color(0.91, 0.88, 0.96, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-content_margin_left = 20.0
-content_margin_right = 20.0
-content_margin_top = 10.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="CheckButtonStyle"]
-bg_color = Color(0.94, 0.925, 0.97, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
 
@@ -132,9 +53,6 @@ script = ExtResource("3_settings")
 
 [node name="ReminderManager" type="Node" parent="."]
 script = ExtResource("5_reminders")
-
-[node name="FileDropManager" type="Node" parent="."]
-script = ExtResource("6_files")
 
 [node name="ActionRegistry" type="Node" parent="."]
 script = ExtResource("7_actions")
@@ -177,22 +95,6 @@ offset_bottom = 19.0
 mouse_filter = 2
 material = SubResource("PackedAlphaVideoMaterial")
 expand = true
-
-[node name="MoodIndicator" type="Control" parent="."]
-visible = false
-z_index = 90
-offset_left = 644.0
-offset_top = 176.0
-offset_right = 656.0
-offset_bottom = 336.0
-mouse_filter = 2
-script = ExtResource("13_mood_indicator")
-
-[node name="MoodLabel" type="Label" parent="MoodIndicator"]
-visible = false
-offset_right = 1.0
-offset_bottom = 1.0
-mouse_filter = 2
 
 [node name="Bubble" type="Control" parent="."]
 visible = false
@@ -247,249 +149,15 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="Items" type="VBoxContainer" parent="ContextBubble/Card/Margin"]
+[node name="Scroll" type="ScrollContainer" parent="ContextBubble/Card/Margin"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="ContextBubble/Card/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Items" type="VBoxContainer" parent="ContextBubble/Card/Margin/Scroll/Content"]
 layout_mode = 2
 theme_override_constants/separation = 2
-
-[node name="CommandBubble" type="Window" parent="."]
-visible = false
-size = Vector2i(306, 134)
-script = ExtResource("9_popup")
-anchor_position = Vector2i(116, 108)
-
-[node name="Card" type="PanelContainer" parent="CommandBubble"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("InputBubbleCard")
-
-[node name="Margin" type="MarginContainer" parent="CommandBubble/Card"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
-
-[node name="Content" type="VBoxContainer" parent="CommandBubble/Card/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Title" type="Label" parent="CommandBubble/Card/Margin/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.34, 0.30, 0.45, 1)
-theme_override_font_sizes/font_size = 13
-text = "你想对她说："
-
-[node name="CommandInput" type="LineEdit" parent="CommandBubble/Card/Margin/Content"]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.11, 0.09, 0.16, 1)
-theme_override_colors/font_placeholder_color = Color(0.45, 0.42, 0.50, 1)
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("InputNormal")
-theme_override_styles/focus = SubResource("InputFocus")
-placeholder_text = "说点什么吧，最多 50 字…"
-max_length = 50
-clear_button_enabled = true
-
-[node name="Actions" type="HBoxContainer" parent="CommandBubble/Card/Margin/Content"]
-layout_mode = 2
-alignment = 2
-theme_override_constants/separation = 8
-
-[node name="Cancel" type="Button" parent="CommandBubble/Card/Margin/Content/Actions"]
-custom_minimum_size = Vector2(68, 34)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.20, 0.16, 0.30, 1)
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("SecondaryButton")
-text = "算了"
-
-[node name="Send" type="Button" parent="CommandBubble/Card/Margin/Content/Actions"]
-custom_minimum_size = Vector2(72, 34)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("PrimaryButton")
-text = "发送"
-
-[node name="WeatherBubble" type="Window" parent="."]
-visible = false
-size = Vector2i(400, 308)
-script = ExtResource("9_popup")
-anchor_position = Vector2i(14, 48)
-
-[node name="Card" type="PanelContainer" parent="WeatherBubble"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("WindowCard")
-
-[node name="Margin" type="MarginContainer" parent="WeatherBubble/Card"]
-layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 20
-
-[node name="Content" type="VBoxContainer" parent="WeatherBubble/Card/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Title" type="Label" parent="WeatherBubble/Card/Margin/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.11, 0.09, 0.16, 1)
-theme_override_font_sizes/font_size = 21
-text = "天气提醒"
-
-[node name="Provider" type="Label" parent="WeatherBubble/Card/Margin/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.32, 0.42, 1)
-theme_override_font_sizes/font_size = 13
-text = "Open-Meteo · 免费 · 无需 API Key"
-
-[node name="City" type="LineEdit" parent="WeatherBubble/Card/Margin/Content"]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.11, 0.09, 0.16, 1)
-theme_override_colors/font_placeholder_color = Color(0.45, 0.42, 0.50, 1)
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("InputNormal")
-theme_override_styles/focus = SubResource("InputFocus")
-placeholder_text = "城市，例如：海口 / Haikou"
-clear_button_enabled = true
-
-[node name="Enabled" type="CheckButton" parent="WeatherBubble/Card/Margin/Content"]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.20, 0.16, 0.30, 1)
-theme_override_font_sizes/font_size = 14
-text = "开启天气提醒"
-
-[node name="Hint" type="Label" parent="WeatherBubble/Card/Margin/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.37, 0.46, 1)
-theme_override_font_sizes/font_size = 12
-text = "启动后检查天气，之后每 10 小时检查一次；高温、低温或未来 6 小时明显降雨时提醒。"
-autowrap_mode = 2
-
-[node name="Actions" type="HBoxContainer" parent="WeatherBubble/Card/Margin/Content"]
-layout_mode = 2
-alignment = 2
-theme_override_constants/separation = 10
-
-[node name="Cancel" type="Button" parent="WeatherBubble/Card/Margin/Content/Actions"]
-custom_minimum_size = Vector2(92, 42)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.20, 0.16, 0.30, 1)
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("SecondaryButton")
-text = "取消"
-
-[node name="Save" type="Button" parent="WeatherBubble/Card/Margin/Content/Actions"]
-custom_minimum_size = Vector2(110, 42)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("PrimaryButton")
-text = "保存并获取"
-
-[node name="StreamBubble" type="Window" parent="."]
-visible = false
-size = Vector2i(400, 338)
-script = ExtResource("9_popup")
-anchor_position = Vector2i(14, 48)
-
-[node name="Card" type="PanelContainer" parent="StreamBubble"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("WindowCard")
-
-[node name="Margin" type="MarginContainer" parent="StreamBubble/Card"]
-layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 20
-
-[node name="Content" type="VBoxContainer" parent="StreamBubble/Card/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Title" type="Label" parent="StreamBubble/Card/Margin/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.11, 0.09, 0.16, 1)
-theme_override_font_sizes/font_size = 21
-text = "开播提醒"
-
-[node name="Provider" type="Label" parent="StreamBubble/Card/Margin/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.32, 0.42, 1)
-theme_override_font_sizes/font_size = 13
-text = "Bilibili 直播间 · 只读取公开的开播状态"
-
-[node name="Room" type="LineEdit" parent="StreamBubble/Card/Margin/Content"]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.11, 0.09, 0.16, 1)
-theme_override_colors/font_placeholder_color = Color(0.45, 0.42, 0.50, 1)
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("InputNormal")
-theme_override_styles/focus = SubResource("InputFocus")
-placeholder_text = "直播间号，短号和真实号都行，例如 510"
-max_length = 10
-clear_button_enabled = true
-
-[node name="Streamer" type="LineEdit" parent="StreamBubble/Card/Margin/Content"]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.11, 0.09, 0.16, 1)
-theme_override_colors/font_placeholder_color = Color(0.45, 0.42, 0.50, 1)
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("InputNormal")
-theme_override_styles/focus = SubResource("InputFocus")
-placeholder_text = "主播昵称，怎么称呼都行（可留空）"
-max_length = 24
-clear_button_enabled = true
-
-[node name="Enabled" type="CheckButton" parent="StreamBubble/Card/Margin/Content"]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.20, 0.16, 0.30, 1)
-theme_override_font_sizes/font_size = 14
-text = "开启开播提醒"
-
-[node name="Hint" type="Label" parent="StreamBubble/Card/Margin/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.37, 0.46, 1)
-theme_override_font_sizes/font_size = 12
-text = "每 2 分钟看一次；开播会提醒你点「知道啦」，没确认就每 30 秒再问，直到这场直播结束。确认过的重开桌宠也不会再提醒。"
-autowrap_mode = 2
-
-[node name="Actions" type="HBoxContainer" parent="StreamBubble/Card/Margin/Content"]
-layout_mode = 2
-alignment = 2
-theme_override_constants/separation = 10
-
-[node name="Cancel" type="Button" parent="StreamBubble/Card/Margin/Content/Actions"]
-custom_minimum_size = Vector2(88, 42)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.20, 0.16, 0.30, 1)
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("SecondaryButton")
-text = "取消"
-
-[node name="Save" type="Button" parent="StreamBubble/Card/Margin/Content/Actions"]
-custom_minimum_size = Vector2(110, 42)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("PrimaryButton")
-text = "保存并检查"

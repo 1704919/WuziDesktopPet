@@ -41,10 +41,6 @@
     "check_interval_seconds": 120,
     "reminder_retry_seconds": 30
   },
-  "file_conversion": {
-    "image_quality": 0.92,
-    "output_suffix": "_converted"
-  },
   "mood": {
     "min_score": -100,
     "max_score": 100,

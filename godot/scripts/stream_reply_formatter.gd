@@ -28,7 +28,7 @@ static func build(status: Dictionary, label: String) -> String:
 
 # Wording for the answer to a check the user asked for, which has to make sense
 # for every state instead of only the live one.
-static func build_check(status: Dictionary, label: String) -> String:
+static func build_check(status: Dictionary, label: String, auto_remind: bool = true) -> String:
 	var name := display_name(label)
 	var title := str(status.get("title", "")).strip_edges()
 
@@ -38,8 +38,12 @@ static func build_check(status: Dictionary, label: String) -> String:
 				return "%s正在直播，快去看看～" % name
 			return "%s正在直播《%s》，快去看看～" % [name, title]
 		2:
+			if not auto_remind:
+				return "%s现在在轮播，还没有正式开播。" % name
 			return "%s现在在轮播，还不算开播，真的开播了我再叫你。" % name
 
+	if not auto_remind:
+		return "%s现在没有开播。" % name
 	return "%s现在没有开播，等开播了我会告诉你的～" % name
 
 

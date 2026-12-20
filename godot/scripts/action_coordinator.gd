@@ -28,6 +28,8 @@ func request_action(
 	var now := Time.get_ticks_msec() if now_ms < 0 else now_ms
 	if action_id.is_empty() or not is_instance_valid(registry):
 		return _rejected("invalid_request", action_id)
+	if not bool(registry.call("accepts_request", action_id, source, priority)):
+		return _rejected("invalid_priority_or_mapping", action_id)
 
 	if not bool(registry.call("is_action_ready", action_id)):
 		return _rejected("not_ready", action_id)
@@ -43,6 +45,7 @@ func request_action(
 	if (
 		not current_action_id.is_empty()
 		and runtime_id == current_action_id
+		and priority <= current_priority
 		and last_request_ms >= 0
 		and now - last_request_ms <= duplicate_merge_ms
 	):

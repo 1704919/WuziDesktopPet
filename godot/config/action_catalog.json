@@ -16,7 +16,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_idle/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_idle/frames",
       "frame_count": 121,
       "fps": 12.0,
       "production_target_duration_sec": 10
@@ -26,7 +26,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_click_happy/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_click_happy/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -36,7 +36,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_click_shy/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_click_shy/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -54,7 +54,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_march_in_place/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_march_in_place/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -72,7 +72,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_walk_left/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_walk_left/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -90,7 +90,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_walk_right/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_walk_right/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -108,7 +108,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_mic_test/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_mic_test/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -126,7 +126,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_cat_accident/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_cat_accident/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -136,7 +136,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_birthday_cake/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_birthday_cake/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -146,7 +146,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_eat_noodles/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_eat_noodles/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -156,7 +156,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_eat_fried_chicken/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_eat_fried_chicken/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -173,7 +173,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_eat_sushi/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_eat_sushi/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -183,7 +183,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_eat_breakfast/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_eat_breakfast/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -193,7 +193,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_eat_bullfrog/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_eat_bullfrog/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -211,7 +211,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_game_controller/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_game_controller/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -229,7 +229,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_read_book/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_read_book/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -247,7 +247,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_sing/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_sing/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -265,7 +265,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_sleepy/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_sleepy/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -283,7 +283,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_yawn/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_yawn/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -293,7 +293,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_click_angry/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_click_angry/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -303,7 +303,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_drag_reaction/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_drag_reaction/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -313,7 +313,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_startle/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_startle/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -323,7 +323,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_yawn_small/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_yawn_small/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -333,7 +333,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_game_rage/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_game_rage/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -343,7 +343,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_click_wave/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_click_wave/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -361,7 +361,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_sleep_down/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_sleep_down/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -379,7 +379,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_sleep_loop/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_sleep_loop/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -397,7 +397,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_wake_up/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_wake_up/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -429,7 +429,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_watch_kline/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_watch_kline/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -447,7 +447,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_drink_milk_tea/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_drink_milk_tea/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -465,7 +465,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_work_computer/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_work_computer/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -483,7 +483,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_lie_phone/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_lie_phone/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -493,7 +493,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_unbox_cards/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_unbox_cards/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -503,7 +503,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_pc_game_rage/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_pc_game_rage/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -513,7 +513,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_sunglasses_proud/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_sunglasses_proud/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -523,7 +523,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_pc_game_focused/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_pc_game_focused/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -533,7 +533,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_hop_bounce/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_hop_bounce/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10
@@ -543,7 +543,7 @@
       "ready": true,
       "status": "processed_png_sequence",
       "asset_type": "png_sequence",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_eat_fries/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_eat_fries/frames",
       "frame_count": 121,
       "fps": 12.0,
       "target_duration_sec": 10

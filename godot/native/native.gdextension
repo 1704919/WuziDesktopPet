@@ -1,0 +1,7 @@
+[configuration]
+entry_symbol = "s09_init"
+compatibility_minimum = "4.7"
+reloadable = false
+
+[libraries]
+windows.x86_64 = "res://native/wuzi_s09.dll"

@@ -21,7 +21,7 @@ static func configure(
 
 	var window_cfg := config.get("window", {}) as Dictionary
 	var window_size := Vector2i(
-		int(window_cfg.get("width", 760)),
+		int(window_cfg.get("width", 802)),
 		int(window_cfg.get("height", 420))
 	)
 	DisplayServer.window_set_size(window_size)

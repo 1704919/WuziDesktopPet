@@ -171,20 +171,6 @@ func get_snapshot(now_ms: int = -1) -> Dictionary:
 	}
 
 
-func describe_mood() -> String:
-	match current_mood:
-		MOOD_HAPPY:
-			return "开心"
-		MOOD_SHY:
-			return "害羞"
-		MOOD_ANGRY:
-			return "生气"
-		MOOD_SLEEPY:
-			return "困倦"
-		_:
-			return "平常"
-
-
 func _on_recovery_tick() -> void:
 	recover_once()
 

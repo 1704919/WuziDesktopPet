@@ -76,13 +76,16 @@ var intent_token := 0
 var request_token := -1
 
 var status_request: HTTPRequest
+var _status_callback: Callable
 
 
 func _ready() -> void:
 	status_request = HTTPRequest.new()
 	status_request.timeout = REQUEST_TIMEOUT_SEC
+	# Keep room IDs on the fixed API host and bound untrusted JSON bodies.
+	status_request.max_redirects = 0
+	status_request.body_size_limit = 1048576
 	add_child(status_request)
-	status_request.request_completed.connect(_on_status_completed)
 	set_process(true)
 
 
@@ -120,6 +123,9 @@ func configure(spec: Dictionary, stored: Dictionary = {}) -> void:
 
 func set_room(raw: String, new_label: String, new_enabled: bool) -> void:
 	var clean := StreamStatus.normalize_room_id(raw)
+	if clean == room_query and new_enabled == enabled:
+		label = new_label.strip_edges()
+		return
 	if clean != room_query:
 		# The cached canonical id belongs to the previous room. The confirmation
 		# key itself already contains the room id, so it stays valid and
@@ -151,6 +157,9 @@ func set_room(raw: String, new_label: String, new_enabled: bool) -> void:
 # set by set_room) is what keeps the cancellation from being mistaken for the
 # answer to the request that replaces it.
 func _drop_in_flight() -> void:
+	manual_check_pending = false
+	if is_instance_valid(status_request) and _status_callback.is_valid() and status_request.request_completed.is_connected(_status_callback):
+		status_request.request_completed.disconnect(_status_callback)
 	intent_token += 1
 	request_token = -1
 	if (
@@ -159,6 +168,12 @@ func _drop_in_flight() -> void:
 		!= HTTPClient.STATUS_DISCONNECTED
 	):
 		status_request.cancel_request()
+
+
+func apply_settings(stored: Dictionary) -> void:
+	set_room(str(stored.get("room_query", room_query)), str(stored.get("label", label)), bool(stored.get("enabled", enabled)))
+	resolved_room_id = str(stored.get("resolved_room_id", resolved_room_id))
+	confirmed_key = str(stored.get("confirmed_key", confirmed_key))
 
 
 func export_settings() -> Dictionary:
@@ -227,6 +242,9 @@ func _effective_interval() -> float:
 # failed, and drop the accumulated backoff. Returns false when no request
 # could be started (already busy, or no room configured).
 func refresh_now() -> bool:
+	# Do not clear the first manual request's intent when the user clicks again.
+	if is_busy():
+		return false
 	consecutive_failures = 0
 	check_countdown_sec = check_interval_sec
 	manual_check_pending = true
@@ -238,9 +256,9 @@ func refresh_now() -> bool:
 
 func refresh() -> bool:
 	if room_query.is_empty():
-		request_failed.emit("还没设置要关注的直播间，右键「设置…」里的开播提醒填一个吧～")
+		request_failed.emit("还没设置要关注的直播间，在「设置」的常用页填写直播间号吧～")
 		return false
-	if status_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+	if is_busy():
 		return false
 
 	var target := resolved_room_id if not resolved_room_id.is_empty() else room_query
@@ -248,10 +266,13 @@ func refresh() -> bool:
 	# without it.
 	var headers := PackedStringArray(["User-Agent: " + USER_AGENT])
 	note_request_started()
+	_status_callback = _on_status_completed.bind(request_token)
+	status_request.request_completed.connect(_status_callback, CONNECT_ONE_SHOT)
 	var error := status_request.request(ENDPOINT + target, headers)
 	if error != OK:
 		# Nothing will answer this one after all.
 		request_token = -1
+		status_request.request_completed.disconnect(_status_callback)
 		_note_failure("开播查询没能启动，等会儿再试试～")
 		return false
 	return true
@@ -262,14 +283,20 @@ func refresh() -> bool:
 # request "in flight" without a network round trip and then check what a late
 # answer does to the state.
 func note_request_started() -> void:
+	intent_token += 1
 	request_token = intent_token
+
+
+func is_busy() -> bool:
+	return request_token >= 0 or status_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED
 
 
 func _on_status_completed(
 	result: int,
 	response_code: int,
 	_headers: PackedStringArray,
-	body: PackedByteArray
+	body: PackedByteArray,
+	token: int
 ) -> void:
 	# An answer is only applied while it still belongs to the configuration it
 	# was asked for. If the user switched rooms, or switched the reminder off, in
@@ -277,7 +304,7 @@ func _on_status_completed(
 	# must not raise a reminder. A cancelled request lands here too, so dropping
 	# it silently is also what keeps a room switch from looking like a network
 	# failure.
-	if request_token != intent_token:
+	if token != intent_token or token != request_token:
 		return
 	request_token = -1
 
@@ -288,19 +315,15 @@ func _on_status_completed(
 		_note_failure("开播查询失败（HTTP %d）～" % response_code)
 		return
 
-	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
-	if typeof(parsed) != TYPE_DICTIONARY:
+	var parser := JSON.new()
+	if parser.parse(body.get_string_from_utf8()) != OK or not parser.data is Dictionary:
 		_note_failure("开播数据格式异常，等会儿再试～")
 		return
+	var parsed: Dictionary = parser.data
 
 	var status := StreamStatus.parse_room_info(parsed as Dictionary)
 	if status.is_empty():
-		# Kept out of the bubble on purpose, but useful in the log when the
-		# endpoint starts rejecting requests or the room id stops resolving.
-		push_warning(
-			"Stream status rejected: code=%s target=%s"
-			% [str((parsed as Dictionary).get("code", "?")), _current_target()]
-		)
+		# Do not put the user-selected room ID or response data in engine logs.
 		_note_failure("没能读到开播信息，等会儿再试试～")
 		return
 
@@ -309,6 +332,8 @@ func _on_status_completed(
 	var manual := manual_check_pending
 	manual_check_pending = false
 	stream_updated.emit(status, manual)
+	if token != intent_token:
+		return
 
 	var ask_key := StreamStatus.session_key(status)
 	# Backstop, not the primary guard: the token check above already drops the
@@ -318,12 +343,12 @@ func _on_status_completed(
 	# Whether this broadcast is already being asked about. The first ask is the
 	# one that animates the pet; the repeats only show the question again.
 	var repeated := pending and ask_key == reminder_key
-	if pending:
+	if pending and not manual:
 		# Nothing is marked as told here on purpose. reminder_key only records
 		# which broadcast is asking, so the next poll asks again until the user
 		# answers, and the question disappears by itself once the broadcast ends.
 		reminder_key = ask_key
-	else:
+	elif not pending or ask_key != reminder_key:
 		# Either the room is not broadcasting (which includes the looping state)
 		# or the user already confirmed this broadcast. Dropping the pending key
 		# also means a stale click can no longer confirm anything.
@@ -335,13 +360,9 @@ func _on_status_completed(
 	# request was sent.
 	check_countdown_sec = _effective_interval()
 
-	if not pending:
+	if not pending or manual:
 		return
 	reminder_due.emit(StreamReplyFormatter.build(status, label), repeated)
-
-
-func _current_target() -> String:
-	return resolved_room_id if not resolved_room_id.is_empty() else room_query
 
 
 func _note_failure(message: String) -> void:

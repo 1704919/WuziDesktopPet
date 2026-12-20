@@ -7,7 +7,6 @@ var water_interval_sec := 5400.0
 var water_countdown_sec := 5400.0
 var meal_times: Array = []
 var random_chatter_enabled := false
-var chatter_paused := false
 var random_messages: Array = []
 var chatter_min_sec := 1200.0
 var chatter_max_sec := 2700.0
@@ -36,14 +35,19 @@ func configure(spec: Dictionary) -> void:
 	chatter_countdown_sec = rng.randf_range(chatter_min_sec, chatter_max_sec)
 
 
+## Only a changed, successfully saved interval restarts the water timer.
+## Meal/chatter schedules and the daily reminder toggle are independent.
+func set_water_interval_minutes(minutes: int) -> void:
+	var seconds := float(minutes) * 60.0
+	if seconds == water_interval_sec:
+		return
+	water_interval_sec = seconds
+	water_countdown_sec = seconds
+
+
 func set_enabled(value: bool) -> void:
 	enabled = value
 
-
-func set_chatter_paused(value: bool) -> void:
-	chatter_paused = value
-	if not value:
-		chatter_countdown_sec = rng.randf_range(chatter_min_sec, chatter_max_sec)
 
 
 func _process(delta: float) -> void:
@@ -57,7 +61,7 @@ func _process(delta: float) -> void:
 
 	_check_meal_time()
 
-	if random_chatter_enabled and not chatter_paused and not random_messages.is_empty():
+	if random_chatter_enabled and not random_messages.is_empty():
 		chatter_countdown_sec -= delta
 		if chatter_countdown_sec <= 0.0:
 			chatter_countdown_sec = rng.randf_range(chatter_min_sec, chatter_max_sec)

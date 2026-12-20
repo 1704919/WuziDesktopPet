@@ -23,6 +23,13 @@ var geocode_request: HTTPRequest
 var weather_request: HTTPRequest
 var last_reminder_signature := ""
 var last_reminder_unix := 0
+var request_pending := false
+var manual_check_pending := false
+var intent_token := 0
+var geocode_token := -1
+var weather_token := -1
+var _geocode_callback: Callable
+var _weather_callback: Callable
 
 
 func _ready() -> void:
@@ -31,12 +38,17 @@ func _ready() -> void:
 	add_child(geocode_request)
 	add_child(weather_request)
 
-	geocode_request.request_completed.connect(_on_geocode_completed)
-	weather_request.request_completed.connect(_on_weather_completed)
+	geocode_request.timeout = 15.0
+	weather_request.timeout = 15.0
+	# Fixed API targets: never forward city/coordinates through redirects.
+	for request in [geocode_request, weather_request]:
+		request.max_redirects = 0
+		request.body_size_limit = 1048576
 	set_process(true)
 
 
 func configure(spec: Dictionary, stored: Dictionary = {}) -> void:
+	_drop_in_flight()
 	location_name = str(
 		stored.get("location_name", spec.get("location_name", ""))
 	).strip_edges()
@@ -66,15 +78,36 @@ func configure(spec: Dictionary, stored: Dictionary = {}) -> void:
 	check_countdown_sec = 0.0
 
 
-func set_location(new_location_name: String, new_enabled: bool) -> void:
-	var clean := new_location_name.strip_edges()
-	location_query = clean
-	location_name = clean
-	enabled = new_enabled
-	latitude = null
-	longitude = null
-	check_countdown_sec = 2.0
-	last_reminder_signature = ""
+## Called only after the entire settings document has committed.
+func apply_settings(stored: Dictionary) -> void:
+	var query := str(stored.get("location_query", location_query))
+	var next_enabled := bool(stored.get("enabled", enabled))
+	if query != location_query or next_enabled != enabled:
+		_drop_in_flight()
+		check_countdown_sec = 2.0
+	if query != location_query:
+		last_reminder_signature = ""
+	location_query = query
+	location_name = str(stored.get("location_name", query))
+	latitude = stored.get("latitude", latitude)
+	longitude = stored.get("longitude", longitude)
+	enabled = next_enabled
+
+
+func _drop_in_flight() -> void:
+	request_pending = false
+	manual_check_pending = false
+	intent_token += 1
+	geocode_token = -1
+	weather_token = -1
+	if is_instance_valid(geocode_request):
+		if _geocode_callback.is_valid() and geocode_request.request_completed.is_connected(_geocode_callback):
+			geocode_request.request_completed.disconnect(_geocode_callback)
+		geocode_request.cancel_request()
+	if is_instance_valid(weather_request):
+		if _weather_callback.is_valid() and weather_request.request_completed.is_connected(_weather_callback):
+			weather_request.request_completed.disconnect(_weather_callback)
+		weather_request.cancel_request()
 
 
 func export_settings() -> Dictionary:
@@ -97,15 +130,43 @@ func _process(delta: float) -> void:
 		refresh()
 
 
-func refresh() -> void:
+func is_busy() -> bool:
+	return request_pending or geocode_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED or weather_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED
+
+
+func refresh_now() -> bool:
+	return _begin_refresh(true)
+
+
+func refresh() -> bool:
+	return _begin_refresh(false)
+
+
+func _begin_refresh(manual: bool) -> bool:
+	if is_busy():
+		return false
 	if location_query.is_empty():
 		request_failed.emit("请先设置天气城市。")
-		return
-
+		return false
+	# Every query owns a generation, including retries for the same city.
+	intent_token += 1
+	request_pending = true
+	manual_check_pending = manual
+	if manual:
+		check_countdown_sec = check_interval_sec
 	if latitude == null or longitude == null:
 		_request_geocode()
 	else:
-		_request_weather()
+		_request_weather(intent_token)
+	return request_pending
+
+
+func _fail(message: String) -> void:
+	request_pending = false
+	manual_check_pending = false
+	geocode_token = -1
+	weather_token = -1
+	request_failed.emit(message)
 
 
 func _request_geocode() -> void:
@@ -117,7 +178,7 @@ func _request_geocode() -> void:
 
 	geocode_candidates = _build_geocode_candidates(location_query)
 	geocode_candidate_index = 0
-	_request_current_geocode_candidate()
+	_request_current_geocode_candidate(intent_token)
 
 
 func _build_geocode_candidates(query: String) -> PackedStringArray:
@@ -140,12 +201,14 @@ func _build_geocode_candidates(query: String) -> PackedStringArray:
 	return result
 
 
-func _request_current_geocode_candidate() -> void:
+func _request_current_geocode_candidate(token: int) -> void:
+	if token != intent_token or not request_pending:
+		return
 	if geocode_candidates.is_empty():
-		request_failed.emit("没有可用的城市搜索词。")
+		_fail("没有可用的城市搜索词。")
 		return
 	if geocode_candidate_index >= geocode_candidates.size():
-		request_failed.emit("没有找到“%s”。" % location_query)
+		_fail("没有找到“%s”。" % location_query)
 		return
 
 	var query := geocode_candidates[geocode_candidate_index]
@@ -155,33 +218,43 @@ func _request_current_geocode_candidate() -> void:
 		+ "&count=1&language=zh&format=json"
 	)
 
+	geocode_token = token
+	_geocode_callback = _on_geocode_completed.bind(token)
+	geocode_request.request_completed.connect(_geocode_callback, CONNECT_ONE_SHOT)
 	var error := geocode_request.request(url)
 	if error != OK:
-		request_failed.emit("天气城市查询启动失败。")
+		geocode_token = -1
+		geocode_request.request_completed.disconnect(_geocode_callback)
+		_fail("天气城市查询启动失败。")
 
 
 func _on_geocode_completed(
 	result: int,
 	response_code: int,
 	_headers: PackedStringArray,
-	body: PackedByteArray
+	body: PackedByteArray,
+	token: int
 ) -> void:
+	if token != intent_token or token != geocode_token:
+		return
+	geocode_token = -1
 	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
-		request_failed.emit("城市查询失败，请稍后重试。")
+		_fail("城市查询失败，请稍后重试。")
 		return
 
-	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
-	if typeof(parsed) != TYPE_DICTIONARY:
-		request_failed.emit("天气城市数据格式异常。")
+	var parser := JSON.new()
+	if parser.parse(body.get_string_from_utf8()) != OK or not parser.data is Dictionary:
+		_fail("天气城市数据格式异常。")
 		return
+	var parsed: Dictionary = parser.data
 
 	var results := (parsed as Dictionary).get("results", []) as Array
 	if results.is_empty():
 		geocode_candidate_index += 1
 		if geocode_candidate_index < geocode_candidates.size():
-			call_deferred("_request_current_geocode_candidate")
+			call_deferred("_request_current_geocode_candidate", token)
 		else:
-			request_failed.emit("没有找到“%s”。" % location_query)
+			_fail("没有找到“%s”。" % location_query)
 		return
 
 	var first := results[0] as Dictionary
@@ -199,10 +272,12 @@ func _on_geocode_completed(
 		parts.append(country)
 
 	location_name = " · ".join(parts)
-	_request_weather()
+	_request_weather(token)
 
 
-func _request_weather() -> void:
+func _request_weather(token: int) -> void:
+	if token != intent_token:
+		return
 	if (
 		weather_request.get_http_client_status()
 		!= HTTPClient.STATUS_DISCONNECTED
@@ -221,33 +296,48 @@ func _request_weather() -> void:
 		+ "&forecast_days=2&timezone=auto"
 	)
 
+	weather_token = token
+	_weather_callback = _on_weather_completed.bind(token)
+	weather_request.request_completed.connect(_weather_callback, CONNECT_ONE_SHOT)
 	var error := weather_request.request(url)
 	if error != OK:
-		request_failed.emit("天气请求启动失败。")
+		weather_token = -1
+		weather_request.request_completed.disconnect(_weather_callback)
+		_fail("天气请求启动失败。")
 
 
 func _on_weather_completed(
 	result: int,
 	response_code: int,
 	_headers: PackedStringArray,
-	body: PackedByteArray
+	body: PackedByteArray,
+	token: int
 ) -> void:
+	if token != intent_token or token != weather_token:
+		return
+	weather_token = -1
 	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
-		request_failed.emit("天气获取失败（HTTP %d）。" % response_code)
+		_fail("天气获取失败（HTTP %d）。" % response_code)
 		return
 
-	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
-	if typeof(parsed) != TYPE_DICTIONARY:
-		request_failed.emit("天气数据格式异常。")
+	var parser := JSON.new()
+	if parser.parse(body.get_string_from_utf8()) != OK or not parser.data is Dictionary:
+		_fail("天气数据格式异常。")
 		return
+	var parsed: Dictionary = parser.data
 
 	var summary := _parse_weather(parsed as Dictionary)
 	if summary.is_empty():
-		request_failed.emit("天气数据不完整。")
+		_fail("天气数据不完整。")
 		return
 
+	var manual := manual_check_pending
+	request_pending = false
+	manual_check_pending = false
+	summary["manual"] = manual
 	weather_updated.emit(summary)
-	_emit_weather_reminder_if_needed(summary)
+	if token == intent_token and enabled and not manual:
+		_emit_weather_reminder_if_needed(summary)
 
 
 func _parse_weather(data: Dictionary) -> Dictionary:

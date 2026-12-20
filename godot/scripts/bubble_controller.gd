@@ -9,7 +9,7 @@ signal bounds_changed
 @onready var actions_row: HBoxContainer = $Card/Margin/Content/Actions
 @onready var hide_timer: Timer = $HideTimer
 
-const WINDOW_WIDTH := 760.0
+const WINDOW_WIDTH := 802.0
 const WINDOW_HEIGHT := 420.0
 const MIN_TEXT_WIDTH := 104.0
 const MAX_TEXT_WIDTH := 270.0
@@ -18,9 +18,9 @@ const CARD_VERTICAL_PADDING := 20.0
 const ACTION_ROW_HEIGHT := 32.0
 const CONTENT_GAP := 8.0
 const WINDOW_MARGIN := 8.0
-# New 220 px character layout: keep the card close to the character's upper-left
+# Keep the card close to the character's upper-left
 # edge without overlapping the face. The card grows up/left from this point.
-const BUBBLE_BOTTOM_RIGHT_ANCHOR := Vector2(468.0, 158.0)
+const BUBBLE_BOTTOM_RIGHT_ANCHOR := Vector2(444.0, 134.0)
 const MAX_LINES_PER_PAGE := 4
 const LINE_EXTRA_SPACING := 2.0
 const APPEAR_OFFSET_Y := 5.0
@@ -38,6 +38,24 @@ var pages: Array[String] = []
 var page_index := 0
 var pending_actions: Array = []
 var requested_duration_sec := 3.8
+var layout_anchor := BUBBLE_BOTTOM_RIGHT_ANCHOR
+var layout_window_size := Vector2(WINDOW_WIDTH, WINDOW_HEIGHT)
+var character_layout := false
+
+
+func configure_layout(anchor: Vector2, window_size: Vector2) -> void:
+	if character_layout and layout_anchor.is_equal_approx(anchor) and layout_window_size.is_equal_approx(window_size):
+		return
+	character_layout = true
+	layout_anchor = anchor
+	layout_window_size = window_size
+	if visible:
+		if active_tween != null and active_tween.is_valid():
+			active_tween.kill()
+		_place_card()
+		position = target_position
+		scale = Vector2.ONE
+		modulate.a = 1.0
 
 
 func _ready() -> void:
@@ -103,15 +121,9 @@ func has_actions() -> bool:
 	return interactive
 
 
-func get_page_count() -> int:
-	return pages.size()
-
-
-func get_page_index() -> int:
-	return page_index
-
-
 func get_window_bounds() -> Rect2:
+	if character_layout:
+		return Rect2(target_position, size).merge(get_global_rect()).grow(14.0)
 	return Rect2(target_position, size).grow(14.0)
 
 
@@ -345,17 +357,21 @@ func _layout_for_content(text: String, has_actions: bool) -> void:
 
 	# Keep the card's lower-right corner near the character. Longer text makes
 	# the same card grow up/left rather than introducing a second shape.
-	var preferred := BUBBLE_BOTTOM_RIGHT_ANCHOR - card_size
+	_place_card()
+
+
+func _place_card() -> void:
+	var preferred := layout_anchor - size
 	target_position = Vector2(
 		clampf(
 			preferred.x,
 			WINDOW_MARGIN,
-			maxf(WINDOW_MARGIN, WINDOW_WIDTH - size.x - WINDOW_MARGIN)
+			maxf(WINDOW_MARGIN, layout_window_size.x - size.x - WINDOW_MARGIN)
 		),
 		clampf(
 			preferred.y,
 			WINDOW_MARGIN,
-			maxf(WINDOW_MARGIN, WINDOW_HEIGHT - size.y - WINDOW_MARGIN)
+			maxf(WINDOW_MARGIN, layout_window_size.y - size.y - WINDOW_MARGIN)
 		)
 	)
 

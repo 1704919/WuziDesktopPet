@@ -29,10 +29,6 @@ func load_catalog(path: String = "res://config/video_hit_shapes.json") -> bool:
 	return not actions.is_empty()
 
 
-func has_action(action_id: String) -> bool:
-	return actions.has(action_id)
-
-
 func frame_count(action_id: String) -> int:
 	var frames := actions.get(action_id, []) as Array
 	return frames.size()

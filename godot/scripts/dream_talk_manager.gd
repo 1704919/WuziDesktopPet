@@ -54,10 +54,6 @@ func configure(raw: Dictionary) -> void:
 		fallback_prefixes = _strings(reminder_prefixes)
 
 
-func set_seed(seed: int) -> void:
-	rng.seed = seed
-
-
 func chat_reply(nickname: String = "") -> String:
 	var pool := chat_responses
 	if not nickname.is_empty() and not chat_nickname_responses.is_empty() and rng.randf() < 0.25:

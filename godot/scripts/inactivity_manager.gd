@@ -87,11 +87,5 @@ func choose_long_idle_action(sleep_roll: float, rest_roll: float) -> String:
 	return "sleepy" if rest_roll * total < sleepy_weight else ""
 
 
-func adjusted_idle_weight(action_id: String, weight: float, now_ms: int = -1) -> float:
-	if action_id == "sleepy_video" and is_long_idle(now_ms):
-		return weight * sleepy_weight_multiplier
-	return weight
-
-
 func _now(now_ms: int) -> int:
 	return Time.get_ticks_msec() if now_ms < 0 else now_ms

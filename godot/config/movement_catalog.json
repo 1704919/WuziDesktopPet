@@ -5,7 +5,7 @@
     "walk_left": {
       "action_id": "walk_left",
       "runtime_action_id": "walk_left_video",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_walk_left/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_walk_left/frames",
       "frame_count": 121,
       "fps": 12.0,
       "duration_sec": 10.083333333333334,
@@ -19,7 +19,7 @@
     "walk_right": {
       "action_id": "walk_right",
       "runtime_action_id": "walk_right_video",
-      "frames_dir": "res://assets_display/wuzi_chibi/video_walk_right/frames",
+      "frames_dir": "res://assets_display/wuzi_chibi/video_hd_walk_right/frames",
       "frame_count": 121,
       "fps": 12.0,
       "duration_sec": 10.083333333333334,

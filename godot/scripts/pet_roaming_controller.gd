@@ -49,10 +49,6 @@ func is_active() -> bool:
 	return not _active_action_id.is_empty()
 
 
-func active_action_id() -> String:
-	return _active_action_id
-
-
 func cancel(schedule_next: bool = true) -> bool:
 	var was_active := is_active()
 	_clear_active()

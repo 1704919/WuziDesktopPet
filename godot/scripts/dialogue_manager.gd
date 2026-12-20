@@ -130,7 +130,7 @@ func submit_message(raw: Variant, nickname: Variant = "", now_ms: int = -1) -> D
 	)
 
 
-# Event lines are separate from keywords: files and dragging never execute via chat.
+# Event feedback is separate from keyword replies; chat does not perform drag actions.
 func event_reply(event_id: String) -> String:
 	return _choose_configured(event_feedback.get(event_id, []))
 
