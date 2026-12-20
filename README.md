@@ -2,7 +2,7 @@
 
 基于 Godot 4.7 开发的桌面宠物，内置**舞梓、蛙梓、坨梓**三个角色，共 86 段动画。
 
-**[下载 Windows 版和 macOS 版](https://github.com/1704919/WuziDesktopPet/releases)**
+**v0.2.1**　[下载 Windows x64 版](https://github.com/1704919/WuziDesktopPet/releases/download/v0.2.1/WuziDesktopPet-Windows-x64.zip)　·　[下载 macOS 通用版](https://github.com/1704919/WuziDesktopPet/releases/download/v0.2.1/WuziDesktopPet-macOS-Universal2.zip)（Intel / Apple Silicon，尚未实机验证）
 
 ## 动作预览
 
